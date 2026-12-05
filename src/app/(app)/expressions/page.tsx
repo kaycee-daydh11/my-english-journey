@@ -1,0 +1,29 @@
+import { listExpressions } from "../actions/data";
+import { Panel, En, Tag, Empty } from "@/components/ui";
+import { expressionMasteryLabel } from "@/lib/constants";
+import Link from "next/link";
+
+export default async function ExpressionsPage() {
+  const expressions = await listExpressions();
+
+  return (
+    <Panel title="表达素材库">
+      {expressions.length === 0 ? (
+        <Empty><Link href="/expressions/new" className="underline">添加第一个表达</Link></Empty>
+      ) : (
+        <ul className="space-y-3">
+          {expressions.map(e => (
+            <li key={e.id} className="border-b border-[var(--color-border)] pb-3 last:border-0">
+              <div className="mb-1 flex items-baseline justify-between gap-2">
+                <span className="font-serif font-semibold"><En>{e.text_en}</En></span>
+                <Tag>{expressionMasteryLabel(e.mastery)}</Tag>
+              </div>
+              {e.meaning_zh && <p className="text-sm">{e.meaning_zh}</p>}
+              {e.example_en && <p className="text-xs text-[var(--color-muted)] font-serif"><En>例：{e.example_en}</En></p>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
+  );
+}
