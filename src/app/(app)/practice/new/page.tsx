@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { createPractice } from "../actions/data";
+import { createPractice } from "../../actions/data";
 import { Panel, Button, Field, Notice, inputClass, textareaClass, En } from "@/components/ui";
 import { PRACTICE_TYPES } from "@/lib/constants";
 import { toDateString } from "@/lib/review";
