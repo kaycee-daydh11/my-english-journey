@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { supabaseConfig } from "@/lib/env";
 
 /**
  * 每次请求刷新登录会话，并保护需要登录的页面。
@@ -16,10 +17,7 @@ const PUBLIC_PATHS = [
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  // 未配置环境变量时不拦截，让页面给出可读的中文提示。
-  if (!url || !key) return response;
+  const { url, key } = supabaseConfig();
 
   const supabase = createServerClient(url, key, {
     cookies: {
