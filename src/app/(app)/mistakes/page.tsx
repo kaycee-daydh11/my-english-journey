@@ -1,6 +1,7 @@
 import { listMistakes } from "../actions/data";
 import { Panel, Tag, Empty } from "@/components/ui";
 import { mistakeCategoryLabel, mistakeMasteryLabel } from "@/lib/constants";
+import AddToLibraryButton from "@/components/add-to-library-button";
 import Link from "next/link";
 
 export default async function MistakesPage() {
@@ -23,6 +24,9 @@ export default async function MistakesPage() {
               </div>
               <div className="mb-1 text-sm"><del>{m.wrong_text}</del> → <span className="text-[var(--color-action)]">{m.correct_text}</span></div>
               {m.explanation_zh && <p className="text-xs text-[var(--color-muted)]">{m.explanation_zh}</p>}
+              <div className="mt-2">
+                <AddToLibraryButton id={m.id} mode="mistake" />
+              </div>
             </li>
           ))}
         </ul>

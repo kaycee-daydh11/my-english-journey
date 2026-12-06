@@ -41,6 +41,35 @@ export const EXPRESSION_MASTERY = [
   { value: "transferable", zh: "能迁移到新场景" },
 ] as const;
 
+/** 英语资料库分类 */
+export const LIBRARY_CATEGORIES = [
+  { value: "daily_english", en: "Daily English", zh: "日常英语" },
+  { value: "business_english", en: "Business English", zh: "职场英语" },
+  { value: "interview_english", en: "Interview English", zh: "外企面试英语" },
+  { value: "vocabulary_phrases", en: "Vocabulary & Phrases", zh: "单词与短语" },
+  { value: "grammar_patterns", en: "Grammar & Sentence Patterns", zh: "语法与句型" },
+] as const;
+
+export type LibraryCategory = (typeof LIBRARY_CATEGORIES)[number]["value"];
+
+/** 资料库学习状态：三档 */
+export const LIBRARY_STATUS = [
+  { value: "not_learned", zh: "未学习" },
+  { value: "learning", zh: "学习中" },
+  { value: "mastered", zh: "已掌握" },
+] as const;
+
+export type LibraryStatus = (typeof LIBRARY_STATUS)[number]["value"];
+
+/** 资料库复习自评三档，映射到现有复习算法的结果档位 */
+export const LIBRARY_REVIEW_RESULTS = [
+  { value: "again", zh: "不会", hint: "明天再来", status: "not_learned" },
+  { value: "hard", zh: "还不熟悉", hint: "缩短间隔", status: "learning" },
+  { value: "good", zh: "基本掌握", hint: "按计划推进", status: "learning" },
+] as const;
+
+export type LibraryReviewResult = (typeof LIBRARY_REVIEW_RESULTS)[number]["value"];
+
 export const REVIEW_RESULTS = [
   { value: "again", zh: "不会", hint: "明天再来一次" },
   { value: "hard", zh: "有点困难", hint: "缩短间隔" },
@@ -67,3 +96,7 @@ export const mistakeMasteryLabel = labeller(MISTAKE_MASTERY);
 export const expressionMasteryLabel = labeller(EXPRESSION_MASTERY);
 export const reviewResultLabel = labeller(REVIEW_RESULTS);
 export const practiceStatusLabel = labeller(PRACTICE_STATUS);
+export const libraryCategoryLabel = labeller(LIBRARY_CATEGORIES);
+export const libraryCategoryEn = (value: string | null | undefined) =>
+  (value && LIBRARY_CATEGORIES.find((c) => c.value === value)?.en) || value || "";
+export const libraryStatusLabel = labeller(LIBRARY_STATUS);

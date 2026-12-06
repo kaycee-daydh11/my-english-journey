@@ -1,6 +1,7 @@
 import { listExpressions } from "../actions/data";
 import { Panel, En, Tag, Empty } from "@/components/ui";
 import { expressionMasteryLabel } from "@/lib/constants";
+import AddToLibraryButton from "@/components/add-to-library-button";
 import Link from "next/link";
 
 export default async function ExpressionsPage() {
@@ -20,6 +21,9 @@ export default async function ExpressionsPage() {
               </div>
               {e.meaning_zh && <p className="text-sm">{e.meaning_zh}</p>}
               {e.example_en && <p className="text-xs text-[var(--color-muted)] font-serif"><En>例：{e.example_en}</En></p>}
+              <div className="mt-2">
+                <AddToLibraryButton id={e.id} mode="expression" />
+              </div>
             </li>
           ))}
         </ul>

@@ -7,3 +7,8 @@ out
 .vercel
 *.tsbuildinfo
 next-env.d.ts
+# 数据备份与导出凭据脚本：含真实数据/凭据，不进版本库
+backups/
+export_backup.py
+credentials.txt
+credentials.txt.txt
