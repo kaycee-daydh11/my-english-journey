@@ -299,5 +299,17 @@ create policy "own practice expression links" on public.practice_expression_link
                 where e.id = expression_id and e.user_id = auth.uid())
   );
 
+-- 已登录用户需要表的基本读写权限（RLS 策略会进一步限制到"仅自己的行"）。
+-- Supabase 新建项目的 public schema 默认可能未向 authenticated 授权，必须显式授予。
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+
+-- 函数执行权限（触发器函数等）
+grant execute on all functions in schema public to authenticated;
+
 -- 匿名角色不授予任何表权限
 revoke all on all tables in schema public from anon;
+
+-- 触发器函数需要 security definer 权限写入 profiles
+grant execute on function public.handle_new_user() to authenticated;
