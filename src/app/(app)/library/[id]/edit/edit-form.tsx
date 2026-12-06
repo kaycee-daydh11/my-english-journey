@@ -16,6 +16,7 @@ type Item = {
   tags: string[];
   source_url: string | null;
   status: string;
+  importance?: number;
 };
 
 export default function EditForm({ item }: { item: Item }) {
@@ -29,6 +30,7 @@ export default function EditForm({ item }: { item: Item }) {
     tags: (item.tags || []).join(" "),
     source_url: item.source_url || "",
     status: item.status,
+    importance: String(item.importance ?? 3),
   });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -53,6 +55,7 @@ export default function EditForm({ item }: { item: Item }) {
         tags: form.tags.split(/[,，\s]+/).filter(Boolean),
         source_url: form.source_url,
         status: form.status,
+        importance: Number(form.importance),
       });
       router.push(`/library/${item.id}`);
     } catch (err: any) {
@@ -89,6 +92,21 @@ export default function EditForm({ item }: { item: Item }) {
             </select>
           </Field>
         </div>
+        <Field label="重要程度">
+          <div className="flex gap-1">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <button
+                key={n}
+                type="button"
+                onClick={() => set("importance", String(n))}
+                className="min-h-10 flex-1 rounded-md border border-[var(--color-border)] text-lg"
+                style={{ color: n <= Number(form.importance) ? "var(--color-mistake)" : "var(--color-muted)" }}
+              >
+                ★
+              </button>
+            ))}
+          </div>
+        </Field>
         <Field label="标签" hint="用逗号或空格分隔">
           <input className={inputClass} value={form.tags} onChange={(e) => set("tags", e.target.value)} />
         </Field>

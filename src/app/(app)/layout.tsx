@@ -25,6 +25,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <Link href="/mistakes" className="shrink-0 py-1">错误</Link>
             <Link href="/expressions" className="shrink-0 py-1">表达</Link>
             <Link href="/library" className="shrink-0 py-1">资料库</Link>
+            <Link href="/library/quiz" className="shrink-0 py-1">测试</Link>
             <Link href="/review" className="shrink-0 py-1">复习</Link>
             <Link href="/settings" className="shrink-0 py-1">设置</Link>
           </nav>

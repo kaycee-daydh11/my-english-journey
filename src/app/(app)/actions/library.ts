@@ -61,7 +61,7 @@ export async function getLibrarySummary() {
   if (!user) throw new Error("未登录");
 
   const today = toDateString(new Date());
-  const [allRes, dueRes, favRes, recRes] = await Promise.all([
+  const [allRes, dueRes, favRes, recRes, importantRes, recentRes] = await Promise.all([
     supabase.from("library_items").select("id", { count: "exact" }).eq("user_id", user.id),
     supabase
       .from("library_items")
@@ -80,6 +80,20 @@ export async function getLibrarySummary() {
       .eq("user_id", user.id)
       .eq("status", "not_learned")
       .order("created_at", { ascending: false })
+      .limit(5),
+    supabase
+      .from("library_items")
+      .select("*")
+      .eq("user_id", user.id)
+      .gte("importance", 4)
+      .order("importance", { ascending: false })
+      .limit(5),
+    supabase
+      .from("library_items")
+      .select("*")
+      .eq("user_id", user.id)
+      .not("last_reviewed_at", "is", null)
+      .order("last_reviewed_at", { ascending: false })
       .limit(5),
   ]);
 
@@ -101,6 +115,8 @@ export async function getLibrarySummary() {
     dueToday: dueRes.count || 0,
     favorites: favRes.count || 0,
     recommended,
+    important: importantRes.data || [],
+    recentlyLearned: recentRes.data || [],
   };
 }
 
@@ -184,6 +200,7 @@ export type LibraryInput = {
   source_url?: string | null;
   status?: string;
   source?: string;
+  importance?: number;
   expression_id?: string | null;
   practice_id?: string | null;
 };
@@ -200,6 +217,10 @@ function normalize(input: LibraryInput, userId: string) {
     source: input.source || "manual",
     source_url: input.source_url?.trim() || null,
     status: input.status || "not_learned",
+    importance:
+      input.importance && input.importance >= 1 && input.importance <= 5
+        ? Math.round(input.importance)
+        : 3,
     expression_id: input.expression_id || null,
     practice_id: input.practice_id || null,
   };

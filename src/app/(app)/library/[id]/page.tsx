@@ -60,7 +60,17 @@ export default async function LibraryItemPage({
             </p>
           )}
           <p>创建时间：{new Date(item.created_at).toLocaleString("zh-CN")}</p>
-          <p>复习次数：{item.review_count} 次 · 下次到期：{item.due_on}</p>
+          <p>重要程度：{item.importance} ★</p>
+          <p>复习次数：{item.review_count} 次 · 正确回忆：{item.correct_count} 次</p>
+          <p>
+            最近复习：{item.last_reviewed_at ? new Date(item.last_reviewed_at).toLocaleString("zh-CN") : "暂无"}
+            {' · '}下次复习：{item.due_on}
+          </p>
+          <p className="pt-1">
+            <Link href={`/library/${id}/history`} className="text-[var(--color-action)] underline">
+              查看复习历史 →
+            </Link>
+          </p>
         </div>
       </Panel>
     </main>

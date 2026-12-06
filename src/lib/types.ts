@@ -278,10 +278,12 @@ export interface Database {
           source_url: string | null;
           status: string;
           is_favorite: boolean;
+          importance: number;
           due_on: string;
           review_stage: number;
           last_reviewed_at: string | null;
           review_count: number;
+          correct_count: number;
           expression_id: string | null;
           practice_id: string | null;
           created_at: string;
@@ -300,10 +302,12 @@ export interface Database {
           source_url?: string | null;
           status?: string;
           is_favorite?: boolean;
+          importance?: number;
           due_on?: string;
           review_stage?: number;
           last_reviewed_at?: string | null;
           review_count?: number;
+          correct_count?: number;
           expression_id?: string | null;
           practice_id?: string | null;
           created_at?: string;
@@ -322,14 +326,51 @@ export interface Database {
           source_url?: string | null;
           status?: string;
           is_favorite?: boolean;
+          importance?: number;
           due_on?: string;
           review_stage?: number;
           last_reviewed_at?: string | null;
           review_count?: number;
+          correct_count?: number;
           expression_id?: string | null;
           practice_id?: string | null;
           created_at?: string;
           updated_at?: string;
+        };
+      };
+      library_review_history: {
+        Row: {
+          id: string;
+          user_id: string;
+          item_id: string;
+          quiz_mode: string;
+          answer_text: string | null;
+          answer_audio_path: string | null;
+          self_rating: string;
+          next_due_on: string | null;
+          reviewed_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          item_id: string;
+          quiz_mode?: string;
+          answer_text?: string | null;
+          answer_audio_path?: string | null;
+          self_rating: string;
+          next_due_on?: string | null;
+          reviewed_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          item_id?: string;
+          quiz_mode?: string;
+          answer_text?: string | null;
+          answer_audio_path?: string | null;
+          self_rating?: string;
+          next_due_on?: string | null;
+          reviewed_at?: string;
         };
       };
     };

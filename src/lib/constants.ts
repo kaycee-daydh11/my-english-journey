@@ -79,6 +79,30 @@ export const REVIEW_RESULTS = [
 
 export type ReviewResult = (typeof REVIEW_RESULTS)[number]["value"];
 
+/** 随机测试题型 */
+export const QUIZ_MODES = [
+  { value: "zh_to_en", en: "中文 → 英文", zh: "看中文回忆英文" },
+  { value: "en_to_zh", en: "英文 → 中文", zh: "看英文回忆中文" },
+  { value: "scenario", en: "情境表达", zh: "情境题自由表达" },
+  { value: "mixed", en: "Mixed", zh: "混合模式" },
+] as const;
+export type QuizMode = (typeof QUIZ_MODES)[number]["value"];
+
+/** 随机测试范围 */
+export const QUIZ_SCOPES = [
+  { value: "all", zh: "全部资料" },
+  { value: "favorite", zh: "我的收藏" },
+  { value: "important", zh: "重点内容（4-5 星）" },
+  { value: "due", zh: "待复习内容" },
+] as const;
+export type QuizScope = (typeof QUIZ_SCOPES)[number]["value"];
+
+/** 每套测试题数 */
+export const QUIZ_SIZES = [5, 10, 20] as const;
+
+/** 重要程度 1-5 星 */
+export const IMPORTANCE_STARS = [1, 2, 3, 4, 5] as const;
+
 export const PRACTICE_STATUS = [
   { value: "completed", zh: "已完成" },
   { value: "draft", zh: "草稿" },
@@ -100,3 +124,6 @@ export const libraryCategoryLabel = labeller(LIBRARY_CATEGORIES);
 export const libraryCategoryEn = (value: string | null | undefined) =>
   (value && LIBRARY_CATEGORIES.find((c) => c.value === value)?.en) || value || "";
 export const libraryStatusLabel = labeller(LIBRARY_STATUS);
+export const quizModeLabel = labeller(QUIZ_MODES);
+export const quizScopeLabel = labeller(QUIZ_SCOPES);
+export const quizRatingLabel = labeller(REVIEW_RESULTS);

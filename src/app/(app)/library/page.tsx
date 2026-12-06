@@ -82,12 +82,17 @@ export default async function LibraryPage({
           <Stat value={summary.dueToday} label="今日待复习" tone="review" />
           <Stat value={summary.favorites} label="我的收藏" tone="mistake" />
         </div>
-        <div className="flex gap-2">
-          <Link href="/library/review" className="flex-1">
-            <Button className="w-full">开始今日复习</Button>
+        <div className="grid grid-cols-2 gap-2">
+          <Link href="/library/quiz">
+            <Button className="w-full">开始随机测试</Button>
           </Link>
+          <Link href="/library/review">
+            <Button tone="quiet" className="w-full">开始今日复习</Button>
+          </Link>
+        </div>
+        <div className="flex gap-2">
           <Link href="/library/import" className="flex-1">
-            <Button tone="quiet" className="w-full">导入 / 导出</Button>
+            <Button tone="quiet" className="w-full text-xs">导入 / 导出</Button>
           </Link>
         </div>
 
@@ -113,6 +118,37 @@ export default async function LibraryPage({
             </ul>
           )}
         </Panel>
+
+        {summary.important.length > 0 && (
+          <Panel title="今日重点 · 4 星以上">
+            <ul className="flex flex-wrap gap-2">
+              {summary.important.map((it) => (
+                <li key={it.id}>
+                  <Link href={`/library/${it.id}`}>
+                    <Tag tone="mistake"><En>{it.text_en}</En> {it.importance}★</Tag>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        )}
+
+        {summary.recentlyLearned.length > 0 && (
+          <Panel title="最近学习">
+            <ul className="space-y-2">
+              {summary.recentlyLearned.map((it) => (
+                <li key={it.id} className="flex items-center justify-between gap-2 text-sm">
+                  <Link href={`/library/${it.id}`} className="font-serif underline decoration-[var(--color-border)] underline-offset-2">
+                    <En>{it.text_en}</En>
+                  </Link>
+                  <span className="shrink-0 text-xs text-[var(--color-muted)]">
+                    复习 {it.review_count} 次 · 答对 {it.correct_count} 次
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        )}
 
         {favorites.length > 0 && (
           <Panel title="最近收藏">

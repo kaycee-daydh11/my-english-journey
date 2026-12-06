@@ -17,6 +17,7 @@ export default function NewLibraryItemPage() {
     tags: "",
     source_url: "",
     status: "not_learned",
+    importance: "3",
   });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -43,6 +44,7 @@ export default function NewLibraryItemPage() {
         tags: form.tags.split(/[,，\s]+/).filter(Boolean),
         source_url: form.source_url,
         status: form.status,
+        importance: Number(form.importance),
         source: "manual",
       });
       router.push("/library");
@@ -85,6 +87,21 @@ export default function NewLibraryItemPage() {
             </select>
           </Field>
         </div>
+        <Field label="重要程度" hint="1-5 星，默认 3 星；越重要越优先复习">
+          <div className="flex gap-1">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <button
+                key={n}
+                type="button"
+                onClick={() => set("importance", String(n))}
+                className="min-h-10 flex-1 rounded-md border border-[var(--color-border)] text-lg"
+                style={{ color: n <= Number(form.importance) ? "var(--color-mistake)" : "var(--color-muted)" }}
+              >
+                ★
+              </button>
+            ))}
+          </div>
+        </Field>
         <Field label="标签" hint="用逗号或空格分隔，例如：寒暄 高频">
           <input className={inputClass} value={form.tags} onChange={(e) => set("tags", e.target.value)} />
         </Field>

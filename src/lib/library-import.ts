@@ -8,6 +8,7 @@ export type ParsedRow = {
   category?: string;
   tags?: string[];
   source_url?: string | null;
+  importance?: number;
   source: "paste" | "csv" | "json" | "markdown";
 };
 
@@ -70,18 +71,23 @@ export function parseCSV(text: string): ParsedRow[] {
   const iCat = idx(["category", "分类"], 4);
   const iTags = idx(["tags", "标签"], 5);
   const iUrl = idx(["source_url", "链接", "来源链接"], 6);
+  const iImp = idx(["importance", "重要程度", "星级"], 7);
 
   return dataRows
-    .map((r) => ({
-      text_en: (r[iEn] || "").trim(),
-      meaning_zh: (r[iZh] || "").trim(),
-      example_en: (r[iExEn] || "").trim() || null,
-      example_zh: (r[iExZh] || "").trim() || null,
-      category: normalizeCategory(r[iCat]),
-      tags: splitTags(r[iTags]),
-      source_url: (r[iUrl] || "").trim() || null,
-      source: "csv" as const,
-    }))
+    .map((r) => {
+      const imp = Number((r[iImp] || "").trim());
+      return {
+        text_en: (r[iEn] || "").trim(),
+        meaning_zh: (r[iZh] || "").trim(),
+        example_en: (r[iExEn] || "").trim() || null,
+        example_zh: (r[iExZh] || "").trim() || null,
+        category: normalizeCategory(r[iCat]),
+        tags: splitTags(r[iTags]),
+        source_url: (r[iUrl] || "").trim() || null,
+        importance: Number.isInteger(imp) && imp >= 1 && imp <= 5 ? imp : 3,
+        source: "csv" as const,
+      };
+    })
     .filter((r) => r.text_en && r.meaning_zh);
 }
 
@@ -137,6 +143,10 @@ export function parseJSON(text: string): ParsedRow[] {
       category: normalizeCategory(o.category),
       tags: Array.isArray(o.tags) ? o.tags.map(String) : splitTags(o.tags),
       source_url: o.source_url ? String(o.source_url) : null,
+      importance:
+        Number.isInteger(Number(o.importance)) && Number(o.importance) >= 1 && Number(o.importance) <= 5
+          ? Number(o.importance)
+          : 3,
       source: "json" as const,
     }))
     .filter((r: ParsedRow) => r.text_en && r.meaning_zh);
@@ -237,9 +247,10 @@ export function toCSV(rows: {
   category?: string;
   tags?: string[];
   source_url?: string | null;
+  importance?: number;
 }[]): string {
   const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
-  const header = ["text_en", "meaning_zh", "example_en", "example_zh", "category", "tags", "source_url"];
+  const header = ["text_en", "meaning_zh", "example_en", "example_zh", "category", "tags", "source_url", "importance"];
   const body = rows.map((r) =>
     [
       esc(r.text_en),
@@ -249,6 +260,7 @@ export function toCSV(rows: {
       esc(r.category || ""),
       esc((r.tags || []).join(", ")),
       esc(r.source_url || ""),
+      String(r.importance || 3),
     ].join(","),
   );
   return "\uFEFF" + [header.join(","), ...body].join("\n");

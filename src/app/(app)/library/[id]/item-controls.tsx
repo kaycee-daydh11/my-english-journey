@@ -7,6 +7,7 @@ import {
   setLibraryStatus,
   deleteLibraryItem,
 } from "../../actions/library";
+import { setLibraryImportance, setLibraryDueOn } from "../../actions/quiz";
 import { Button, Tag } from "@/components/ui";
 import { LIBRARY_STATUS } from "@/lib/constants";
 
@@ -18,6 +19,8 @@ type Item = {
   example_zh: string | null;
   is_favorite: boolean;
   status: string;
+  importance?: number;
+  due_on?: string;
 };
 
 export default function ItemControls({ item }: { item: Item }) {
@@ -121,6 +124,52 @@ export default function ItemControls({ item }: { item: Item }) {
           ))}
         </div>
       </div>
+
+      {/* 重要程度（1-5 星） */}
+      <div>
+        <p className="mb-2 text-sm font-medium">重要程度</p>
+        <div className="flex gap-1">
+          {[1, 2, 3, 4, 5].map((n) => (
+            <button
+              key={n}
+              disabled={busy}
+              onClick={() => run(() => setLibraryImportance(item.id, n), "重要程度已更新")}
+              className="min-h-9 flex-1 rounded-md border border-[var(--color-border)] text-lg"
+              style={{ color: n <= (item.importance || 3) ? "var(--color-mistake)" : "var(--color-muted)" }}
+              aria-label={`设为 ${n} 星`}
+            >
+              ★
+            </button>
+          ))}
+        </div>
+        <p className="mt-1 text-xs text-[var(--color-muted)]">越重要越优先出现在「重点」测试与今日重点中。</p>
+      </div>
+
+      {/* 下次复习日期（手动调整） */}
+      {item.due_on && (
+        <div>
+          <p className="mb-2 text-sm font-medium">下次复习日期</p>
+          <div className="flex gap-2">
+            <input
+              type="date"
+              defaultValue={item.due_on}
+              id="due-date-input"
+              className="min-h-11 flex-1 rounded-md border border-[var(--color-border)] bg-white px-3 text-sm"
+            />
+            <Button
+              tone="quiet"
+              disabled={busy}
+              onClick={() => {
+                const el = document.getElementById("due-date-input") as HTMLInputElement;
+                if (el?.value) run(() => setLibraryDueOn(item.id, el.value), "复习日期已更新");
+              }}
+              className="text-xs"
+            >
+              保存
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* 收藏 / 编辑 / 删除 */}
       <div className="grid grid-cols-3 gap-2">
