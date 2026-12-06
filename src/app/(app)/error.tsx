@@ -22,6 +22,7 @@ export default function AppError({
       <pre className="overflow-auto rounded-md bg-[var(--color-border)] p-3 text-xs">
         {error.message || "未知错误"}
         {error.digest ? `\n\ndigest: ${error.digest}` : ""}
+        {error.stack ? `\n\nstack: ${error.stack}` : ""}
       </pre>
       <button
         onClick={reset}

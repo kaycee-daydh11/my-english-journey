@@ -6,11 +6,28 @@ import { practiceTypeLabel } from "@/lib/constants";
 
 export default async function DashboardPage() {
   await requireUser();
-  const [stats, reviews, { data: practices }] = await Promise.all([
-    getDashboardStats(),
-    listReviewTasks(5),
-    listPractice(5, 0),
-  ]);
+
+  let stats: Awaited<ReturnType<typeof getDashboardStats>>;
+  let reviews: Awaited<ReturnType<typeof listReviewTasks>>;
+  let practices: any[];
+  try {
+    [stats, reviews, { data: practices }] = await Promise.all([
+      getDashboardStats(),
+      listReviewTasks(5),
+      listPractice(5, 0),
+    ]);
+  } catch (err: any) {
+    return (
+      <main className="space-y-4">
+        <h1 className="text-lg font-semibold">数据加载失败</h1>
+        <p className="text-sm text-[var(--color-muted)]">请把下面这段错误发给帮你部署的人：</p>
+        <pre className="overflow-auto rounded-md border border-[var(--color-border)] bg-white p-3 text-xs">
+          {String(err?.message || err)}
+          {err?.stack ? `\n\n${err.stack}` : ""}
+        </pre>
+      </main>
+    );
+  }
 
   return (
     <main className="space-y-6">
