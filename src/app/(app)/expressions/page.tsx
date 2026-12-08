@@ -8,7 +8,7 @@ export default async function ExpressionsPage() {
   const expressions = await listExpressions();
 
   return (
-    <Panel title="表达素材库">
+    <Panel title="表达素材库" action={<Link href="/expressions/new" className="text-sm text-[var(--color-action)]">＋ 新增表达</Link>}>
       {expressions.length === 0 ? (
         <Empty><Link href="/expressions/new" className="underline">添加第一个表达</Link></Empty>
       ) : (

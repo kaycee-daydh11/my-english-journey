@@ -8,7 +8,7 @@ export default async function MistakesPage() {
   const mistakes = await listMistakes();
 
   return (
-    <Panel title="错误档案">
+    <Panel title="错误档案" action={<Link href="/mistakes/new" className="text-sm text-[var(--color-action)]">＋ 新增错误记录</Link>}>
       {mistakes.length === 0 ? (
         <Empty><Link href="/mistakes/new" className="underline">添加第一个错误记录</Link></Empty>
       ) : (
