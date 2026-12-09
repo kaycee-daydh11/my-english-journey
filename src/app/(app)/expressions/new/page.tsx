@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createExpression } from "../../actions/data";
 import { Panel, Button, Field, Notice, inputClass, textareaClass } from "@/components/ui";
+import { ExpandableTextarea } from "@/components/expandable-textarea";
 import { toDateString } from "@/lib/review";
 
 /** 新增一条表达素材。createExpression 会自动生成首轮复习任务。 */
@@ -54,7 +55,7 @@ export default function NewExpressionPage() {
       <Panel title="新增表达素材">
         <form onSubmit={onSubmit} className="space-y-4">
           <Field label="英文表达" required hint="值得记住的地道说法">
-            <textarea
+            <ExpandableTextarea
               className={textareaClass}
               rows={2}
               value={form.text_en}
@@ -81,7 +82,7 @@ export default function NewExpressionPage() {
             />
           </Field>
           <Field label="例句" hint="可选">
-            <textarea
+            <ExpandableTextarea
               className={textareaClass}
               rows={2}
               value={form.example_en}

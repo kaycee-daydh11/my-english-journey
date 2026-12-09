@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button, Tag } from "@/components/ui";
+import { ExpandableTextarea } from "@/components/expandable-textarea";
 import AudioRecorder from "@/components/audio-recorder";
 import { REVIEW_RESULTS, quizModeLabel } from "@/lib/constants";
 import {
@@ -147,7 +148,7 @@ export default function QuizSession({ questions }: { questions: Question[] }) {
         <section className="space-y-4 rounded-lg border border-[var(--color-border)] bg-white p-5">
           <div>
             <p className="mb-2 text-sm font-medium">方式一 · 打字作答</p>
-            <textarea
+            <ExpandableTextarea
               value={a.text}
               onChange={(e) => patch({ text: e.target.value })}
               lang={q.answerLang}

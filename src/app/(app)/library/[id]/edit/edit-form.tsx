@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { updateLibraryItem } from "../../../actions/library";
 import { Panel, Button, Field, Notice, inputClass, textareaClass } from "@/components/ui";
+import { ExpandableTextarea } from "@/components/expandable-textarea";
 import { LIBRARY_CATEGORIES, LIBRARY_STATUS } from "@/lib/constants";
 
 type Item = {
@@ -70,14 +71,14 @@ export default function EditForm({ item }: { item: Item }) {
           <input className={inputClass} value={form.text_en} onChange={(e) => set("text_en", e.target.value)} />
         </Field>
         <Field label="中文解释" required>
-          <textarea className={textareaClass} rows={2} value={form.meaning_zh} onChange={(e) => set("meaning_zh", e.target.value)} />
+          <ExpandableTextarea className={textareaClass} rows={2} value={form.meaning_zh} onChange={(e) => set("meaning_zh", e.target.value)} />
         </Field>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="英文例句">
-            <textarea className={textareaClass} rows={2} value={form.example_en} onChange={(e) => set("example_en", e.target.value)} />
+            <ExpandableTextarea className={textareaClass} rows={2} value={form.example_en} onChange={(e) => set("example_en", e.target.value)} />
           </Field>
           <Field label="例句中文翻译">
-            <textarea className={textareaClass} rows={2} value={form.example_zh} onChange={(e) => set("example_zh", e.target.value)} />
+            <ExpandableTextarea className={textareaClass} rows={2} value={form.example_zh} onChange={(e) => set("example_zh", e.target.value)} />
           </Field>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">

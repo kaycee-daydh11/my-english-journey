@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createMistake } from "../../actions/data";
 import { Panel, Button, Field, Notice, inputClass, textareaClass } from "@/components/ui";
+import { ExpandableTextarea } from "@/components/expandable-textarea";
 import { MISTAKE_CATEGORIES } from "@/lib/constants";
 
 /** 新增一条错误档案。新建后由 createMistake 落库，用户可在列表里继续维护。 */
@@ -53,7 +54,7 @@ export default function NewMistakePage() {
       <Panel title="新增错误记录">
         <form onSubmit={onSubmit} className="space-y-4">
           <Field label="错误表达" required hint="你当时说错或写错的英文">
-            <textarea
+            <ExpandableTextarea
               className={textareaClass}
               rows={2}
               value={form.wrong_text}
@@ -62,7 +63,7 @@ export default function NewMistakePage() {
             />
           </Field>
           <Field label="正确表达" required hint="老师或工具给出的正确说法">
-            <textarea
+            <ExpandableTextarea
               className={textareaClass}
               rows={2}
               value={form.correct_text}
@@ -71,7 +72,7 @@ export default function NewMistakePage() {
             />
           </Field>
           <Field label="原因说明" hint="可选，用中文记下为什么错">
-            <textarea
+            <ExpandableTextarea
               className={textareaClass}
               rows={3}
               value={form.explanation_zh}

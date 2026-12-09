@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { importLibraryItems } from "../../actions/library";
 import { Panel, Button, Field, Notice, textareaClass, Tag } from "@/components/ui";
+import { ExpandableTextarea } from "@/components/expandable-textarea";
 import { parseImport, toCSV, type ParsedRow } from "@/lib/library-import";
 import { LIBRARY_CATEGORIES, libraryCategoryLabel } from "@/lib/constants";
 
@@ -98,7 +99,7 @@ export default function ImportLibraryPage() {
 
       <Panel title="粘贴内容">
         <Field label="内容">
-          <textarea
+          <ExpandableTextarea
             className={textareaClass}
             rows={8}
             value={text}
