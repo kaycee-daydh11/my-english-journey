@@ -6,6 +6,7 @@ import { ExpandableTextarea } from "@/components/expandable-textarea";
 import { PRACTICE_TYPES } from "@/lib/constants";
 import { toDateString } from "@/lib/review";
 import { useRouter } from "next/navigation";
+import ImageTextExtractor, { ExtractTarget } from "@/components/image-text-extractor";
 
 export default function NewPracticePage() {
   const router = useRouter();
@@ -22,6 +23,28 @@ export default function NewPracticePage() {
   });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  function applyExtracted(target: ExtractTarget, value: string) {
+    if (target !== "auto") {
+      setForm((f) => ({ ...f, [target]: value }));
+      return;
+    }
+    const strip = (line: string) => line.replace(/^(original|you said|原始表达|原句|错误表达|correct(ed)?|better|建议|更正|正确表达|改后|retold|rewrite|重新表达)\s*[:：]?\s*/i, "").trim();
+    let original = "", corrected = "", retold = "";
+    for (const raw of value.split("\n")) {
+      const line = raw.trim();
+      if (!line) continue;
+      if (/^(correct(ed)?|better|建议|更正|正确表达|改后)/i.test(line)) corrected += (corrected ? "\n" : "") + strip(line);
+      else if (/^(retold|rewrite|重新表达)/i.test(line)) retold += (retold ? "\n" : "") + strip(line);
+      else original += (original ? "\n" : "") + strip(line);
+    }
+    setForm((f) => ({
+      ...f,
+      original_text: original ? (f.original_text ? `${f.original_text}\n${original}` : original) : f.original_text,
+      corrected_text: corrected ? (f.corrected_text ? `${f.corrected_text}\n${corrected}` : corrected) : f.corrected_text,
+      retold_text: retold ? (f.retold_text ? `${f.retold_text}\n${retold}` : retold) : f.retold_text,
+    }));
+  }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -41,6 +64,7 @@ export default function NewPracticePage() {
   return (
     <Panel title="新建练习记录">
       <form onSubmit={onSubmit} className="space-y-4">
+        <ImageTextExtractor onFill={applyExtracted} />
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="日期" required>
             <input type="date" className={inputClass} value={form.practice_date} onChange={e => setForm({...form, practice_date: e.target.value})} />

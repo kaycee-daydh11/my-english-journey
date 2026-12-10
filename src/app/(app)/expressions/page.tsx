@@ -3,6 +3,7 @@ import { Panel, En, Tag, Empty } from "@/components/ui";
 import { expressionMasteryLabel } from "@/lib/constants";
 import AddToLibraryButton from "@/components/add-to-library-button";
 import Link from "next/link";
+import ExpressionMastery from "./mastery-control";
 
 export default async function ExpressionsPage() {
   const expressions = await listExpressions();
@@ -16,8 +17,12 @@ export default async function ExpressionsPage() {
           {expressions.map(e => (
             <li key={e.id} className="border-b border-[var(--color-border)] pb-3 last:border-0">
               <div className="mb-1 flex items-baseline justify-between gap-2">
-                <span className="font-serif font-semibold"><En>{e.text_en}</En></span>
+                <Link href={`/expressions/${e.id}`} className="font-serif font-semibold hover:opacity-75"><En>{e.text_en}</En></Link>
                 <Tag>{expressionMasteryLabel(e.mastery)}</Tag>
+              </div>
+              <div className="mb-1 flex items-center justify-between gap-2">
+                <ExpressionMastery id={e.id} initial={e.mastery} />
+                <span className="text-xs text-[var(--color-muted)]">{e.source_date}</span>
               </div>
               {e.meaning_zh && <p className="text-sm">{e.meaning_zh}</p>}
               {e.example_en && <p className="text-xs text-[var(--color-muted)] font-serif"><En>例：{e.example_en}</En></p>}

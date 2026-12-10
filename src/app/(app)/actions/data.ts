@@ -109,15 +109,43 @@ async function scheduleExpressionReview(expressionId: string) {
 
 export async function listReviewTasks(limit = 20) {
   const supabase = await createClient();
+  const today = new Date();
+  const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   const { data, error } = await supabase
     .from("review_tasks")
     .select("*")
     .eq("status", "pending")
-    .lte("due_on", new Date().toISOString().split("T")[0])
+    .lte("due_on", todayStr)
     .order("due_on")
     .limit(limit);
   if (error) throw new Error(error.message);
-  return data || [];
+
+  const tasks = (data || []) as any[];
+  const exprIds = tasks.filter((t) => t.item_type === "expression" && t.expression_id).map((t) => t.expression_id);
+  const mistakeIds = tasks.filter((t) => t.item_type === "mistake" && t.mistake_id).map((t) => t.mistake_id);
+
+  const [exprRes, mistakeRes] = await Promise.all([
+    exprIds.length ? supabase.from("expressions").select("*").in("id", exprIds) : Promise.resolve({ data: [] as any[] }),
+    mistakeIds.length ? supabase.from("mistakes").select("*").in("id", mistakeIds) : Promise.resolve({ data: [] as any[] }),
+  ]);
+
+  const exprMap = new Map(((exprRes.data || []) as any[]).map((e) => [e.id, e]));
+  const mistakeMap = new Map(((mistakeRes.data || []) as any[]).map((m) => [m.id, m]));
+
+  return tasks.map((t) => ({
+    ...t,
+    content: t.item_type === "expression" ? exprMap.get(t.expression_id) || null : mistakeMap.get(t.mistake_id) || null,
+  }));
+}
+
+export async function skipReviewTask(id: string) {
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("review_tasks")
+    .update({ status: "skipped", completed_at: new Date().toISOString() })
+    .eq("id", id);
+  if (error) throw new Error(error.message);
+  revalidatePath("/review");
 }
 
 export async function completeReviewTask(id: string, result: "again" | "hard" | "good" | "easy", masteryType: "expression" | "mistake") {

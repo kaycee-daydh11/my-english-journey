@@ -66,9 +66,10 @@ export default async function DashboardPage() {
                 <div className="mb-1 flex items-baseline justify-between gap-2">
                   <span className="text-xs text-[var(--color-muted)]">{p.practice_date}</span>
                   <Tag tone="action">{practiceTypeLabel(p.practice_type)}</Tag>
+                  {p.topic && <Tag>{p.topic}</Tag>}
                 </div>
-                <p className="mb-1 font-serif text-sm"><En>{p.original_text}</En></p>
-                {p.corrected_text && <p className="text-xs text-[var(--color-muted)]">更正：<En>{p.corrected_text}</En></p>}
+                {p.corrected_text && <p className="mb-1 text-base font-semibold text-[var(--color-action)]"><En>{p.corrected_text}</En></p>}
+                <p className="text-xs text-[var(--color-muted)]">原话：<En>{p.original_text}</En></p>
                 <Link href={`/practice/${p.id}`} className="text-xs text-[var(--color-action)]">查看详情</Link>
               </li>
             ))}
