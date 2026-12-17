@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Panel, En, Tag } from "@/components/ui";
+import { Panel, En, Tag, Button } from "@/components/ui";
 import AddToLibraryButton from "@/components/add-to-library-button";
 import MistakeMastery from "../mastery-control";
 import { mistakeCategoryLabel, mistakeMasteryLabel } from "@/lib/constants";
@@ -37,6 +37,9 @@ export default async function MistakeDetailPage({ params }: { params: Promise<{ 
             </div>
           )}
           <div className="text-xs text-[var(--color-muted)]">出现次数：{(item as any).occurrence_count}</div>
+          <div className="flex flex-wrap gap-2 pt-2">
+            <Link href={`/mistakes/${id}/edit`}><Button>编辑这条</Button></Link>
+          </div>
           <AddToLibraryButton id={id} mode="mistake" />
         </div>
       </Panel>

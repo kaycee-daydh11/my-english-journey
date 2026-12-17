@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Panel, En, Tag } from "@/components/ui";
+import { Panel, En, Tag, Button } from "@/components/ui";
 import AddToLibraryButton from "@/components/add-to-library-button";
 import ExpressionMastery from "../mastery-control";
 import { expressionMasteryLabel } from "@/lib/constants";
@@ -44,6 +44,9 @@ export default async function ExpressionDetailPage({ params }: { params: Promise
             </div>
           )}
           <div className="text-xs text-[var(--color-muted)]">记录日期：{(item as any).source_date}</div>
+          <div className="flex flex-wrap gap-2 pt-2">
+            <Link href={`/expressions/${id}/edit`}><Button>编辑这条</Button></Link>
+          </div>
           <AddToLibraryButton id={id} mode="expression" />
         </div>
       </Panel>
