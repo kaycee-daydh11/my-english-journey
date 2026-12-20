@@ -1,20 +1,18 @@
 import { requireUser } from "@/lib/supabase/server";
-import { getDashboardStats, listReviewTasks, listPractice } from "../actions/data";
-import { Panel, Stat, Button, Empty, En, Tag } from "@/components/ui";
+import { getDashboardStats, listPractice } from "../actions/data";
+import { Stat, Button, Empty, En } from "@/components/ui";
+import CheckInCard from "@/components/check-in-card";
 import Link from "next/link";
-import { practiceTypeLabel } from "@/lib/constants";
 
 export default async function DashboardPage() {
   await requireUser();
 
   let stats: Awaited<ReturnType<typeof getDashboardStats>>;
-  let reviews: Awaited<ReturnType<typeof listReviewTasks>>;
   let practices: any[];
   try {
-    [stats, reviews, { data: practices }] = await Promise.all([
+    [stats, { data: practices }] = await Promise.all([
       getDashboardStats(),
-      listReviewTasks(5),
-      listPractice(5, 0),
+      listPractice(3, 0),
     ]);
   } catch (err: any) {
     return (
@@ -30,52 +28,66 @@ export default async function DashboardPage() {
   }
 
   return (
-    <main className="space-y-6">
-      <section>
-        <h1 className="mb-4 font-serif text-2xl">今天要做什么</h1>
-        <div className="grid gap-3 sm:grid-cols-4">
-          <Stat value={stats.totalPractices} label="练习天数" tone="action" />
-          <Stat value={stats.totalMistakes} label="错误档案" tone="mistake" />
-          <Stat value={stats.masteredExpressions} label="已掌握表达" tone="action" />
-          <Stat value={stats.todayReviews} label="今日待复习" tone="review" />
+    <main className="space-y-5">
+      <CheckInCard />
+
+      <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <Stat value={stats.totalPractices} label="练习记录" tone="action" />
+        <Stat value={stats.totalMistakes} label="错误档案" tone="mistake" />
+        <Stat value={stats.masteredExpressions} label="已掌握表达" />
+        <Stat value={stats.todayReviews} label="今日待复习" tone="review" />
+      </section>
+
+      <section className="rounded-lg border border-[var(--color-border)] bg-white p-4">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <div className="font-semibold">今日复习</div>
+            <div className="mt-0.5 text-xs text-[var(--color-muted)]">
+              {stats.todayReviews > 0
+                ? `有 ${stats.todayReviews} 条到期，花几分钟过一遍`
+                : "今天的任务都完成啦"}
+            </div>
+          </div>
+          <Link href="/review">
+            <Button tone={stats.todayReviews > 0 ? "action" : "quiet"}>
+              {stats.todayReviews > 0 ? "去复习" : "看看"}
+            </Button>
+          </Link>
         </div>
       </section>
 
-      <Panel title="待复习" action={<Link href="/review" className="text-sm text-[var(--color-action)]">全部</Link>}>
-        {reviews.length === 0 ? (
-          <Empty>今天没有待复习的项目了，很棒！</Empty>
+      <section className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-[15px] font-semibold">最近练习</h2>
+          <Link href="/practice" className="text-sm text-[var(--color-action)]">全部</Link>
+        </div>
+        {practices.length === 0 ? (
+          <div className="rounded-lg border border-[var(--color-border)] bg-white">
+            <Empty>还没有记录，<Link href="/practice/new" className="underline">创建第一条</Link></Empty>
+          </div>
         ) : (
           <ul className="space-y-2">
-            {reviews.map((r) => (
-              <li key={r.id} className="flex justify-between rounded-md border border-[var(--color-border)] p-2 text-sm">
-                <span>到期：{r.due_on}</span>
-                <Link href={`/review?id=${r.id}`} className="text-[var(--color-action)]">开始</Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Panel>
-
-      <Panel title="最近练习">
-        {practices.length === 0 ? (
-          <Empty>还没有记录，<Link href="/practice/new" className="underline">创建第一条</Link></Empty>
-        ) : (
-          <ul className="space-y-3">
             {practices.map((p) => (
-              <li key={p.id} className="border-b border-[var(--color-border)] pb-3 last:border-0">
-                <div className="mb-1 flex items-baseline justify-between gap-2">
-                  <span className="text-xs text-[var(--color-muted)]">{p.practice_date}</span>
-                  <Tag tone="action">{practiceTypeLabel(p.practice_type)}</Tag>
-                  {p.topic && <Tag>{p.topic}</Tag>}
-                </div>
-                {p.corrected_text && <p className="mb-1 text-base font-semibold text-[var(--color-action)]"><En>{p.corrected_text}</En></p>}
-                <p className="text-xs text-[var(--color-muted)]">原话：<En>{p.original_text}</En></p>
-                <Link href={`/practice/${p.id}`} className="text-xs text-[var(--color-action)]">查看详情</Link>
+              <li key={p.id}>
+                <Link
+                  href={`/practice/${p.id}`}
+                  className="block rounded-lg border border-[var(--color-border)] bg-white p-3 transition-opacity hover:opacity-80"
+                >
+                  <div className="mb-1 flex items-baseline justify-between gap-2">
+                    <span className="text-xs text-[var(--color-muted)]">{p.practice_date}</span>
+                    {p.topic && <span className="text-xs text-[var(--color-muted)]">{p.topic}</span>}
+                  </div>
+                  {p.corrected_text && (
+                    <p className="truncate font-serif text-sm font-semibold text-[var(--color-action)]">
+                      <En>{p.corrected_text}</En>
+                    </p>
+                  )}
+                </Link>
               </li>
             ))}
           </ul>
         )}
-      </Panel>
+      </section>
 
       <div className="flex gap-2">
         <Link href="/practice/new" className="flex-1"><Button className="w-full">新建练习记录</Button></Link>
