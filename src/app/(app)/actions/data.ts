@@ -1,6 +1,13 @@
 "use server";
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
+import { classifyScenes, mergeSceneTags } from "@/lib/scene-classifier";
+
+/** 表达记录写入前统一自动打场景标签（认不出来则保留原标签）。 */
+function withSceneTags(data: any) {
+  const scenes = classifyScenes(data.text_en, data.meaning_zh, data.example_en);
+  return { ...data, tags: mergeSceneTags(data.tags, scenes) };
+}
 
 export async function createPractice(data: any) {
   const supabase = await createClient();
@@ -66,7 +73,7 @@ export async function listMistakes(limit = 50) {
 
 export async function createExpression(data: any) {
   const supabase = await createClient();
-  const { data: expr, error } = await supabase.from("expressions").insert([data]).select().single();
+  const { data: expr, error } = await supabase.from("expressions").insert([withSceneTags(data)]).select().single();
   if (error) throw new Error(error.message);
   if (expr) await scheduleExpressionReview(expr.id);
   revalidatePath("/expressions");
@@ -75,19 +82,20 @@ export async function createExpression(data: any) {
 
 export async function updateExpression(id: string, data: any) {
   const supabase = await createClient();
-  const { data: expr, error } = await supabase.from("expressions").update(data).eq("id", id).select().single();
+  const { data: expr, error } = await supabase.from("expressions").update(withSceneTags(data)).eq("id", id).select().single();
   if (error) throw new Error(error.message);
   revalidatePath("/expressions");
   return expr;
 }
 
-export async function listExpressions(limit = 100) {
+export async function listExpressions(limit = 100, tag?: string) {
   const supabase = await createClient();
-  const { data, error } = await supabase
+  let query = supabase
     .from("expressions")
     .select("*")
-    .order("source_date", { ascending: false })
-    .limit(limit);
+    .order("source_date", { ascending: false });
+  if (tag) query = query.contains("tags", [tag]);
+  const { data, error } = await query.limit(limit);
   if (error) throw new Error(error.message);
   return data || [];
 }

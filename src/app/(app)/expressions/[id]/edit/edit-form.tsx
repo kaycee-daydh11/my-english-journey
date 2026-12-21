@@ -5,6 +5,8 @@ import Link from "next/link";
 import { updateExpression } from "../../../actions/data";
 import { Panel, Button, Field, Notice, inputClass, textareaClass } from "@/components/ui";
 import { ExpandableTextarea } from "@/components/expandable-textarea";
+import ScenePicker from "@/components/scene-picker";
+import { SCENE_PREFIX, sceneNamesFromTags } from "@/lib/scene-classifier";
 
 export default function EditExpressionForm({ id, item }: { id: string; item: any }) {
   const router = useRouter();
@@ -14,8 +16,9 @@ export default function EditExpressionForm({ id, item }: { id: string; item: any
     scenario: item.scenario || "",
     example_en: item.example_en || "",
     source_date: String(item.source_date || ""),
-    tags: Array.isArray(item.tags) ? item.tags.join(" ") : "",
+    tags: Array.isArray(item.tags) ? item.tags.filter((t: string) => !t.startsWith(SCENE_PREFIX)).join(" ") : "",
   });
+  const [scenes, setScenes] = useState<string[]>(sceneNamesFromTags(item.tags));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -25,7 +28,10 @@ export default function EditExpressionForm({ id, item }: { id: string; item: any
     setBusy(true);
     setError(null);
     try {
-      const tags = form.tags.split(/[,，\s]+/).map((t: string) => t.trim()).filter(Boolean);
+      const tags = [
+        ...form.tags.split(/[,，\s]+/).map((t: string) => t.trim()).filter(Boolean),
+        ...scenes.map((s) => SCENE_PREFIX + s),
+      ];
       await updateExpression(id, {
         text_en: form.text_en.trim(),
         meaning_zh: form.meaning_zh.trim() || null,
@@ -66,6 +72,9 @@ export default function EditExpressionForm({ id, item }: { id: string; item: any
           <Field label="记录日期" required>
             <input type="date" className={inputClass} value={form.source_date}
               onChange={(e) => setForm({ ...form, source_date: e.target.value })} />
+          </Field>
+          <Field label="场景" hint="点选场景；认不出来的已标为「待分类」，可在这里手动指定">
+            <ScenePicker selected={scenes} onChange={setScenes} />
           </Field>
           <Field label="标签" hint="可选，用逗号或空格分隔">
             <input type="text" className={inputClass} value={form.tags}

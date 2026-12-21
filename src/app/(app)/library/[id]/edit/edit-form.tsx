@@ -5,7 +5,9 @@ import Link from "next/link";
 import { updateLibraryItem } from "../../../actions/library";
 import { Panel, Button, Field, Notice, inputClass, textareaClass } from "@/components/ui";
 import { ExpandableTextarea } from "@/components/expandable-textarea";
+import ScenePicker from "@/components/scene-picker";
 import { LIBRARY_CATEGORIES, LIBRARY_STATUS } from "@/lib/constants";
+import { SCENE_PREFIX, sceneNamesFromTags } from "@/lib/scene-classifier";
 
 type Item = {
   id: string;
@@ -28,11 +30,12 @@ export default function EditForm({ item }: { item: Item }) {
     example_en: item.example_en || "",
     example_zh: item.example_zh || "",
     category: item.category,
-    tags: (item.tags || []).join(" "),
+    tags: (item.tags || []).filter((t) => !t.startsWith(SCENE_PREFIX)).join(" "),
     source_url: item.source_url || "",
     status: item.status,
     importance: String(item.importance ?? 3),
   });
+  const [scenes, setScenes] = useState<string[]>(sceneNamesFromTags(item.tags));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   function set(k: string, v: string) {
@@ -53,7 +56,10 @@ export default function EditForm({ item }: { item: Item }) {
         example_en: form.example_en,
         example_zh: form.example_zh,
         category: form.category,
-        tags: form.tags.split(/[,，\s]+/).filter(Boolean),
+        tags: [
+          ...form.tags.split(/[,，\s]+/).filter(Boolean),
+          ...scenes.map((s) => SCENE_PREFIX + s),
+        ],
         source_url: form.source_url,
         status: form.status,
         importance: Number(form.importance),
@@ -107,6 +113,9 @@ export default function EditForm({ item }: { item: Item }) {
               </button>
             ))}
           </div>
+        </Field>
+        <Field label="场景" hint="点选场景；认不出来的已标为「待分类」，可在这里手动指定">
+          <ScenePicker selected={scenes} onChange={setScenes} />
         </Field>
         <Field label="标签" hint="用逗号或空格分隔">
           <input className={inputClass} value={form.tags} onChange={(e) => set("tags", e.target.value)} />

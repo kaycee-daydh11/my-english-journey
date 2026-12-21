@@ -5,11 +5,13 @@ import {
   listLibraryTags,
 } from "../actions/library";
 import { Panel, En, Tag, Empty, Stat, Button } from "@/components/ui";
+import BackfillScenesButton from "@/components/backfill-scenes-button";
 import {
   LIBRARY_CATEGORIES,
   libraryCategoryLabel,
   libraryStatusLabel,
 } from "@/lib/constants";
+import { SCENE_NAMES, SCENE_PREFIX, UNCLASSIFIED } from "@/lib/scene-classifier";
 import Link from "next/link";
 
 export default async function LibraryPage({
@@ -52,6 +54,8 @@ export default async function LibraryPage({
     );
   }
 
+  const plainTags = tags.filter((t) => !t.startsWith(SCENE_PREFIX));
+
   const qp = (extra: Record<string, string | undefined>) => {
     const p = new URLSearchParams();
     if (category !== "all") p.set("category", category);
@@ -90,10 +94,11 @@ export default async function LibraryPage({
             <Button tone="quiet" className="w-full">开始今日复习</Button>
           </Link>
         </div>
-        <div className="flex gap-2">
-          <Link href="/library/import" className="flex-1">
+        <div className="grid grid-cols-2 gap-2">
+          <Link href="/library/import">
             <Button tone="quiet" className="w-full text-xs">导入 / 导出</Button>
           </Link>
+          <BackfillScenesButton />
         </div>
 
         <Panel title="今日推荐">
@@ -194,13 +199,31 @@ export default async function LibraryPage({
           ))}
         </div>
 
-        {tags.length > 0 && (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="text-xs text-[var(--color-muted)]">场景：</span>
+          <Link href={qp({ tag: "" })}>
+            <Tag tone={!tag.startsWith(SCENE_PREFIX) ? "review" : undefined}>全部</Tag>
+          </Link>
+          <Link href={qp({ tag: SCENE_PREFIX + UNCLASSIFIED })}>
+            <Tag tone={tag === SCENE_PREFIX + UNCLASSIFIED ? "mistake" : undefined}>待分类</Tag>
+          </Link>
+          {SCENE_NAMES.map((s) => {
+            const full = SCENE_PREFIX + s;
+            return (
+              <Link key={s} href={qp({ tag: full })}>
+                <Tag tone={tag === full ? "review" : undefined}>{s}</Tag>
+              </Link>
+            );
+          })}
+        </div>
+
+        {plainTags.length > 0 && (
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <span className="text-xs text-[var(--color-muted)]">标签：</span>
             <Link href={qp({ tag: "" })}>
               <Tag tone={!tag ? "review" : undefined}>全部</Tag>
             </Link>
-            {tags.map((t) => (
+            {plainTags.map((t) => (
               <Link key={t} href={qp({ tag: t })}>
                 <Tag tone={tag === t ? "review" : undefined}>{t}</Tag>
               </Link>

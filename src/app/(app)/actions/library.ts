@@ -2,6 +2,7 @@
 import { createClient, getUser } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { toDateString } from "@/lib/review";
+import { classifyScenes, mergeSceneTags } from "@/lib/scene-classifier";
 
 /** 列表：支持分类、关键词、标签、收藏筛选。user_id 在服务端取，不信任前端。 */
 export async function listLibraryItems(opts: {
@@ -206,6 +207,8 @@ export type LibraryInput = {
 };
 
 function normalize(input: LibraryInput, userId: string) {
+  // 自动场景分类：英文、例句、中文解释都参与；认不出来就保留原标签，不乱标。
+  const scenes = classifyScenes(input.text_en, input.meaning_zh, input.example_en);
   return {
     user_id: userId,
     text_en: input.text_en.trim(),
@@ -213,7 +216,7 @@ function normalize(input: LibraryInput, userId: string) {
     example_en: input.example_en?.trim() || null,
     example_zh: input.example_zh?.trim() || null,
     category: input.category || "daily_english",
-    tags: (input.tags || []).map((t) => t.trim()).filter(Boolean),
+    tags: mergeSceneTags(input.tags, scenes),
     source: input.source || "manual",
     source_url: input.source_url?.trim() || null,
     status: input.status || "not_learned",
